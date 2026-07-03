@@ -145,12 +145,33 @@ def api_predict():
         X = np.array([[feature_map.get(f, 0) for f in feature_cols]])
         proba = model.predict_proba(X)[0]
 
+        exp_a = (stats_a['avg_goals_scored'] + stats_b['avg_goals_conceded']) / 2
+        exp_b = (stats_b['avg_goals_scored'] + stats_a['avg_goals_conceded']) / 2
+        
+        score_a = int(round(exp_a))
+        score_b = int(round(exp_b))
+        
+        outcome = np.argmax(proba)
+        
+        if outcome == 2: # Team A wins
+            if score_a <= score_b:
+                score_a = score_b + 1
+        elif outcome == 0: # Team B wins
+            if score_b <= score_a:
+                score_b = score_a + 1
+        else: # Draw
+            avg_score = int(round((score_a + score_b) / 2))
+            score_a = score_b = avg_score
+            
+        predicted_score = f"{score_a} - {score_b}"
+
         result = {
             'team_a': team_a,
             'team_b': team_b,
             'prob_a': round(float(proba[2]) * 100, 1),
             'prob_draw': round(float(proba[1]) * 100, 1),
             'prob_b': round(float(proba[0]) * 100, 1),
+            'predicted_score': predicted_score,
             'stats_a': stats_a,
             'stats_b': stats_b,
         }
@@ -184,4 +205,4 @@ def api_eda_images():
 
 if __name__ == '__main__':
     load_resources()
-    app.run(debug=True, port=5050, host='0.0.0.0')
+    app.run(debug=True, port=5051, host='0.0.0.0')

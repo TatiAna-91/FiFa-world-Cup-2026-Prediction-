@@ -115,6 +115,11 @@ function displayPrediction(data) {
     document.getElementById('result-team-a').textContent = data.team_a;
     document.getElementById('result-team-b').textContent = data.team_b;
 
+    const scoreEl = document.getElementById('predicted-score');
+    if (scoreEl) {
+        scoreEl.textContent = data.predicted_score || '-';
+    }
+
     // Animate probability bars
     setTimeout(() => {
         document.getElementById('prob-bar-a').style.width = data.prob_a + '%';
